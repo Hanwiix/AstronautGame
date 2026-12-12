@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include "clrscr.hpp"
+
 
 using namespace std;
 
@@ -89,9 +91,12 @@ int main()
 				kd -= 1;
 				continue;
 			}
-			for (int i = 0; i < firstCrew.size(); i++) {
+
+			clrscr(2);
+			cout << "You skipped one day.";
+			//for (int i = 0; i < firstCrew.size(); i++) {
 				// ещё вставить иф на проверку кислорода если он <= 50% то хп уменьшается у всех на 10
-			}
+			//}
 			//стирает всё что в консоли чтоб не засорялось
 		}
 
@@ -100,12 +105,18 @@ int main()
 			cout << "\n        >>STATION STATUS<<\n";
 			cout << "\nGenerator: " << gen_health << "%";
 			cout << "\nSupplies: " << supplies << "%";
-			cout << "\nGas: " << gas << "%";
+			cout << "\nGas: " << gas << "%\n";
 			if (kd != 0) {
 				cout << "\nДней осталось до того как можно будет починить генератор: " << kd;
 				continue;
 			}
 			cout << "\n         >>CREW STATUS<<\n";
+			for (int i = 0; i < firstCrew.size(); i++) {
+				cout << "\n   >Astronaut " << firstCrew[i].name;
+				cout << "\nHealth: " << firstCrew[i].health;
+				cout << "\nFood: " << firstCrew[i].food;
+				cout << "\nDrink: " << firstCrew[i].drink;
+			}
 			//СТАТУС АСТРОНАВТОВ ПОТОМ ВСТАВИТЬ В ФОР
 			//cout << "\n>>" << name; 
 			//cout << "\nHealth: " << health << "%";
@@ -142,6 +153,9 @@ int main()
 				cout << "\nYou don't have actions for today.";
 			}
 			//выкидываем головоломку и т.д
+		}
+		else {
+			cout << "Please enter correct command.";
 		}
 	}
 }
