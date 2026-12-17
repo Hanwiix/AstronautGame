@@ -3,7 +3,8 @@
 #
 
 # Добавьте источник в исполняемый файл этого проекта.
-add_executable (AstronautGame "AstronautGame.cpp" "AstronautGame.h")
+add_executable (AstronautGame "AstronautGame.cpp" "AstronautGame.h" "puzzles.cpp"
+    "puzzles.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET AstronautGame PROPERTY CXX_STANDARD 20)

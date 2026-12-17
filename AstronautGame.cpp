@@ -4,6 +4,8 @@
 #include <iostream>
 #include <sstream>
 #include <random>
+#include "puzzles.h"
+#include <limits>
 #include "clrscr.hpp"
 
 using namespace std;
@@ -16,22 +18,28 @@ struct Astronaut {
 	int drink;
 };
 
-struct Puzzles {
-	string text;
-	int corr_ans;
-};
 vector <Astronaut> firstCrew = {
 	{"Alex", 100, 100, 100},
 	{"Harvey", 100, 100, 100},
 	{"Janet", 100, 100, 100},
 	{"Roberta", 100, 100, 100}
 };
-vector <Puzzles> puzzles_eas = {
-	{"100 - 90", 10},
-	{"10 + 7", 17},
-	{"10 - 3", 7},
-	{"50 * 2", 100}
-};
+int getRandom(int casse) {
+	static random_device rd;
+	static mt19937 gen(rd());
+	switch (casse) {
+		case 0:
+			return uniform_int_distribution<>(0, 224)(gen);
+		case 1:
+			return uniform_int_distribution<>(0, 20)(gen);
+		case 2:
+			return uniform_int_distribution<>(15, 30)(gen);
+		case 3:
+			return uniform_int_distribution<>(20, 40)(gen);
+		default:
+			return -1;
+	}
+}
 int gen_health = 100;
 int gas = 100;
 int supplies = 100;
@@ -68,7 +76,7 @@ char map[17][96] = {
 };
 bool game_is_running = true;
 string command;
-int answer;
+string answer;
 int cd_gen;
 int cd_sup;
 
@@ -77,6 +85,7 @@ int cd_sup;
 int main()
 {
 	cout << "Enter 'help' to see the list of commands.\n";
+	cin.ignore(numeric_limits<streamsize>::max(), '\n'); //хз че это надо чтоб не ломалось на cin
 	while (game_is_running) { // основной цикл игры начинается тут
 		cout << "\n>";
 		getline(cin, command);
@@ -111,7 +120,7 @@ int main()
 				oxy -= 26;
 			}
 			if (gas != 0) {
-				gas -= 14;
+				gas -= getRandom(1);
 				if (gas < 0) {
 					gas = 0;
 				}
@@ -126,18 +135,21 @@ int main()
 			}
 			for (int i = 0; i < firstCrew.size(); i++) {
 				if (firstCrew[i].food <= 10 || firstCrew[i].drink <= 40) {
-					firstCrew[i].health -= 14;
+					firstCrew[i].health -= getRandom(1);
 				}
 				if (oxy <= 50) {
 					firstCrew[i].health -= 24;
 				}
 				if (firstCrew[i].food != 0 || firstCrew[i].drink != 0) {
-					firstCrew[i].food -= 14;
-					firstCrew[i].drink -= 17;
+					firstCrew[i].food -= getRandom(1);
+					firstCrew[i].drink -= getRandom(1);
 					if (firstCrew[i].food < 0 || firstCrew[i].drink < 0) {
-						firstCrew[i].health -= 24;
+						firstCrew[i].health -= getRandom(2);
 						firstCrew[i].food = 0;
 						firstCrew[i].drink = 0;
+						if (firstCrew[i].health < 0) {
+							firstCrew[i].health = 0;
+						}
 					}
 				}
 			}
@@ -168,58 +180,56 @@ int main()
 			}
 		}
 
-		//попозже еда и вода
+		//попозже еда и водаsS
 
 		if (command == "fix generator") {
-			//ПОТОМ ДОДЕЛАТЬ
 			if (actions != 0) {
-				if (cd_gen != 0) {
-					random_device rd;
-					mt19937 gen(rd());
-					uniform_int_distribution<> distrib(0, 3);
-					int puzzle_num = distrib(gen);
-					cout << '\n' << puzzles_eas[puzzle_num].text << "\nYour answer: ";
+				if (cd_gen == 0) {
+					int i = getRandom(0);
+					cout << '\n' << puzzles[i].question << "\nYour answer: ";
 					cin >> answer;
-					if (answer == puzzles_eas[puzzle_num].corr_ans) {
+					if (answer == puzzles[i].answer) {
 						cd_gen += 1;
 						gen_health += 8;
 						cout << "Successfully!";
 					}
-					else if (answer != puzzles_eas[puzzle_num].corr_ans) {
+					else if (answer != puzzles[i].answer) {
 						cd_gen += 2;
 						gen_health -= 3;
 						cout << "False";
 					}
 					actions -= 1;
 				}
-				else {
-					cout << "\nYou don't have actions for today.";
+				else if (cd_gen != 0) {
+					cout << "Generator is on cooldown.";
+				}
+			else if (actions == 0) {
+				cout << "\nYou don't have actions for today.";
 				}
 			}
 
 			if (command == "supply") {
-				//ПОТОМ ДОДЕЛАТЬ
 				if (actions != 0) {
-					if (cd_sup != 0) {
-						random_device rd;
-						mt19937 gen(rd());
-						uniform_int_distribution<> distrib(0, 3);
-						int puzzle_num = distrib(gen);
-						cout << '\n' << puzzles_eas[puzzle_num].text << "\nYour answer: ";
+					if (cd_sup == 0) {
+						int i = getRandom(0);
+						cout << '\n' << puzzles[i].question << "\nYour answer: ";
 						cin >> answer;
-						if (answer == puzzles_eas[puzzle_num].corr_ans) {
+						if (answer == puzzles[i].answer) {
 							cd_sup += 1;
 							gen_health += 8;
 							cout << "Successfully!";
 						}
-						else if (answer != puzzles_eas[puzzle_num].corr_ans) {
+						else if (answer != puzzles[i].answer) {
 							cd_sup += 2;
 							gen_health -= 3;
 							cout << "False";
 						}
 						actions -= 1;
 					}
-				else {
+					else if (cd_sup != 0){
+						cout << "Supplies is on cooldown.";
+					}
+				else if (actions == 0) {
 					cout << "\nYou don't have actions for today.";
 					}
 				}
